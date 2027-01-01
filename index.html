@@ -365,7 +365,7 @@ button.btn.sm{font-size:13.5px}
 </nav>
 
 <div class="ovl" id="ovl" hidden>
-  <div class="ovl__box" role="dialog" aria-modal="true" aria-labelledby="ovlTitle">
+  <div class="ovl__box" role="dialog" aria-modal="true" aria-labelledby="ovlTitle" aria-describedby="ovlSrc" tabindex="-1">
     <div class="ovl__head"><span id="ovlTitle">مشغّل</span>
       <button class="ovl__x" id="ovlClose" type="button" aria-label="إغلاق">✕</button></div>
     <div class="ovl__frame" id="ovlFrame"></div>
@@ -376,8 +376,13 @@ button.btn.sm{font-size:13.5px}
 (function () {
   var ovl = document.getElementById('ovl'), frame = document.getElementById('ovlFrame'),
       title = document.getElementById('ovlTitle'), src = document.getElementById('ovlSrc'),
-      closeBtn = document.getElementById('ovlClose'), last = null;
+      closeBtn = document.getElementById('ovlClose'), last = null, priorFocus = null;
+  function focusables() {
+    return Array.prototype.slice.call(ovl.querySelectorAll('button,[href],iframe,[tabindex]:not([tabindex="-1"])'))
+      .filter(function (el) { return !el.disabled && el.offsetParent !== null; });
+  }
   function open(kind, id, t, s) {
+    priorFocus = document.activeElement;
     var f = document.createElement('iframe');
     f.src = (kind === 'l')
       ? 'https://www.youtube-nocookie.com/embed/videoseries?list=' + id + '&rel=0'
@@ -398,7 +403,8 @@ button.btn.sm{font-size:13.5px}
     ovl.hidden = true;
     frame.innerHTML = '';
     document.documentElement.style.overflow = '';
-    if (last && last.focus) last.focus();
+    var target = last || priorFocus;
+    if (target && target.focus) target.focus();
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-v],[data-l]');
@@ -409,7 +415,25 @@ button.btn.sm{font-size:13.5px}
   });
   closeBtn.addEventListener('click', close);
   ovl.addEventListener('click', function (e) { if (e.target === ovl) close(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ovl.hidden) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (ovl.hidden) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      close();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    var items = focusables();
+    if (!items.length) return;
+    var first = items[0], lastItem = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      lastItem.focus();
+    } else if (!e.shiftKey && document.activeElement === lastItem) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
 })();
 </script>
 </body>
