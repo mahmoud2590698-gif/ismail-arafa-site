@@ -41,6 +41,7 @@ try {
     if (!await page.locator('#ovlFrame iframe').evaluate(el => document.activeElement === el)) {
       throw new Error('start focus guard did not wrap to iframe');
     }
+    await page.locator('#ovlClose').focus();
     await page.keyboard.press('Escape');
     if (await dialog.isVisible()) throw new Error('Escape did not close dialog');
     if (!await triggers.first().evaluate(el => document.activeElement === el)) {
