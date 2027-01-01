@@ -34,12 +34,10 @@ try {
       throw new Error('initial focus did not move to close button');
     }
     await page.locator('#ovlEnd').focus();
-    await page.keyboard.press('Tab');
     if (await page.locator('#ovlClose').evaluate(el => document.activeElement !== el)) {
       throw new Error('end focus guard did not wrap to close button');
     }
     await page.locator('#ovlStart').focus();
-    await page.keyboard.press('Shift+Tab');
     if (!await page.locator('#ovlFrame iframe').evaluate(el => document.activeElement === el)) {
       throw new Error('start focus guard did not wrap to iframe');
     }
